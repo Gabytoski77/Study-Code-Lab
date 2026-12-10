@@ -61,7 +61,7 @@ const I = {
 
 /* ---------------- state ---------------- */
 const KEY = 'studycoach.v1';
-const fresh = () => ({ v: 1, start: dstr(mondayOf(new Date())), done: {}, days: [], review: [], xp: 0, right: 0, wrong: 0, best: 0, ts: 0, calm: false, quiz: null, cases: {}, cstep: {} });
+const fresh = () => ({ v: 1, start: dstr(mondayOf(new Date())), done: {}, days: [], review: [], xp: 0, right: 0, wrong: 0, best: 0, ts: 0, calm: false, quiz: null, cases: {}, cstep: {}, lstep: {} });
 /* Spaced review: a miss comes back tomorrow (round 1), then 3 days later (round 2), then 7 days later (round 3). Clearing round 3 retires it. */
 const GAPS = [1, 3, 7];
 const plusDays = n => dstr(addDays(parseD(today()), n));
@@ -71,6 +71,7 @@ function normReview(st) {
   if (!st.quiz || typeof st.quiz !== 'object') st.quiz = null;
   if (!st.cases || typeof st.cases !== 'object') st.cases = {};
   if (!st.cstep || typeof st.cstep !== 'object') st.cstep = {};
+  if (!st.lstep || typeof st.lstep !== 'object') st.lstep = {};
   return st;
 }
 function load() { try { const j = JSON.parse(localStorage.getItem(KEY)); if (j && j.v === 1) return normReview(Object.assign(fresh(), j)); } catch (e) { } return fresh(); }
@@ -378,6 +379,7 @@ function renderHome() {
     ${nx ? `<button class="btn primary wide next-btn" data-lab="${nx.id}"><span class="nb-txt"><small>${nx.week < w ? 'Catch up' : 'Continue'} · ${esc(topicOf(nx.topic).name)}</small>${esc(nx.title)}</span>${I.chev}</button>`
       : allDone ? `<div class="all-done">${I.spark} All ${LABS.length} labs done. New units are on the roadmap in the Labs tab.</div>` : `<div class="all-done">${I.lock} Week ${w + 1} opens ${fmtD(weekStart(w + 1))}. Meanwhile, clear your review deck.</div>`}
   </section>
+  ${todayStrip()}
   ${earlier.length ? `<button class="card catch rise" style="--i:2" data-lab="${earlier[0].id}"><span class="catch-ic">${I.review}</span><span><b>${earlier.length} lab${earlier.length > 1 ? 's' : ''} from earlier weeks</b><small>Labs stack on each other, so start with ${esc(earlier[0].title)}.</small></span>${I.chev}</button>` : ''}
   </div>
   <div class="blk prog"><h3 class="sec rise" style="--i:3">Progress by topic</h3>
@@ -387,10 +389,7 @@ function renderHome() {
   <div class="blk week"><div class="sec-row rise" style="--i:5"><h3 class="sec">This week's labs</h3><span class="mono dim">${dc} of ${wl.length} done</span></div>
   <div class="wk-groups">${byTopic.map((g, gi) => `<section class="card list grp rise" style="--i:${6 + gi}"><div class="grp-head">${badge(g.t, 'xs')}<span>${esc(g.t.name)}</span><span class="dim grp-n">${doneCount(g.labs)}/${g.labs.length}</span></div>${g.labs.map((l, i) => labRow(l, i)).join('')}</section>`).join('')}</div></div>
   <div class="teasers">
-  ${quizTeaser()}
-  ${caseTeaser()}
   <button class="card teaser rise" style="--i:12" id="newsTeaser"><span class="teaser-ic">${I.news}</span><span><small>${esc(NEWS.week)}</small><b>Security digest: ${NEWS.items.length} stories</b><span class="teaser-sub">${esc(NEWS.items[0].title)}</span></span>${I.chev}</button>
-  ${reviewTeaser()}
   </div></div>
   <div class="foot-note">${syncMode === 'account' ? 'Progress saved to your Claude account.' : 'Progress saved on this device.'}</div>`;
   bindLabRows(v);
@@ -398,12 +397,21 @@ function renderHome() {
   $$('.tp-row', v).forEach(b => b.onclick = () => openTopic(b.dataset.topic));
   $('#newsTeaser', v).onclick = () => setTab('news');
   const rt = $('#reviewTeaser', v); if (rt) rt.onclick = () => setTab('review');
-  const qt = $('#quizTeaser', v); if (qt) qt.onclick = startQuiz;
-  const ct = $('#caseTeaser', v); if (ct) ct.onclick = () => openCase(ct.dataset.case);
+  $$('.td', v).forEach(b => b.onclick = () => { const k = b.dataset.go; pop(b); if (k === 'quiz') startQuiz(); else if (k === 'review') setTab('review'); else openCase(b.dataset.case); });
   $('#streakBtn', v).onclick = () => { pop($('#streakBtn svg')); toast(st ? `${st}-day streak. Do one lab a day to keep it going.` : 'Finish a lab today to start a streak.'); };
   countUp(v); fillBars(v);
 }
 
+function todayStrip() {
+  const qd = quizDone(), due = dueItems().length, c = nextCase() || CASES[CASES.length - 1], cAt = c ? (S.cstep[c.id] || 0) : 0, allCases = !nextCase();
+  const nxtDue = S.review.filter(r => !isDue(r)).map(r => r.due).sort()[0];
+  const tile = (go, cls, ic, title, sub, extra = '') => `<button class="td ${cls}" data-go="${go}" ${extra}><span class="td-ic">${ic}</span><b>${title}</b><small>${sub}</small></button>`;
+  return `<section class="tdy rise" style="--i:2" aria-label="Today">
+    ${tile('quiz', 'qz' + (qd ? ' done' : ''), qd ? I.check : I.bulb, 'Daily quiz', qd ? `Done · ${S.quiz.score}/${S.quiz.n || 5}` : '5 questions')}
+    ${tile('review', 'rv' + (due ? ' hot' : ''), I.review, 'Review', due ? `${due} due now` : nxtDue ? `Next ${relDay(nxtDue)}` : 'All clear')}
+    ${c ? tile('case', 'cs' + (allCases ? ' done' : ''), allCases ? I.check : I.case, allCases ? 'Cases' : `Case ${CASES.indexOf(c) + 1}`, allCases ? 'All solved' : cAt ? `Step ${cAt + 1} of ${c.steps.length}` : esc(c.title), `data-case="${c.id}"`) : ''}
+  </section>`;
+}
 function reviewTeaser() {
   if (!S.review.length) return '';
   const due = dueItems().length, nxt = S.review.filter(r => !isDue(r)).map(r => r.due).sort()[0];
@@ -693,7 +701,7 @@ function openLab(id, { fromLab } = {}) {
     </div>
     <div class="seg">${STEPS.map(s => `<span><i></i><em>${s}</em></span>`).join('')}</div>
     <div class="panes"></div>
-    <div class="lab-foot"><span class="kb-hint"><kbd>←</kbd><kbd>→</kbd> move between steps <kbd>Esc</kbd> close</span><button class="btn ghost backb" aria-label="Previous step">${I.back}</button><button class="btn primary go">Continue</button></div>
+    <div class="lab-foot"><span class="kb-hint"><kbd>←</kbd><kbd>→</kbd> steps <kbd>A</kbd><kbd>B</kbd><kbd>C</kbd> answer <kbd>Esc</kbd> close</span><button class="btn ghost backb" aria-label="Previous step">${I.back}</button><button class="btn primary go">Continue</button></div>
   </div>`);
   const panes = $('.panes', el), go = $('.go', el), backb = $('.backb', el);
   el._key = e => {
@@ -767,6 +775,8 @@ function openLab(id, { fromLab } = {}) {
     if (n === 2) viz.start(); else viz.stop();
     if (n === 5) { complete(); drawDone(); }
     step = n;
+    if (!S.done[id] && n < 5) { S.lstep = S.lstep || {}; if (n > 0) S.lstep[id] = n; }
+    if (n === 5 && S.lstep && S.lstep[id]) { delete S.lstep[id]; save(); }
     $$('.seg span', el).forEach((s, i) => { s.classList.toggle('on', i === n); s.classList.toggle('past', i < n); });
     if (old !== nu) {
       old.classList.remove('cur'); nu.classList.add('cur'); nu.scrollTop = 0;
@@ -784,6 +794,7 @@ function openLab(id, { fromLab } = {}) {
     updateFoot();
   }
   P[0].classList.add('cur'); $$('.seg span', el)[0].classList.add('on');
+  const resumeAt = !S.done[id] ? Math.min((S.lstep || {})[id] || 0, 3) : 0;
   go.onclick = () => {
     if (go.disabled) return;
     if (step < 5) show(step + 1, 1);
@@ -791,8 +802,9 @@ function openLab(id, { fromLab } = {}) {
   };
   backb.onclick = () => step > 0 && show(step - 1, -1);
   $('.back', el).onclick = popScreen;
-  el._cleanup = () => viz.destroy();
+  el._cleanup = () => { viz.destroy(); if (!S.done[id] && step > 0) save(); };
   updateFoot(); push(el);
+  if (resumeAt > 0) { setTimeout(() => { show(resumeAt, 1); toast(`Picked up where you left off: ${STEPS[resumeAt]}.`); }, RM() ? 0 : 380); }
 }
 
 /* ---------------- REVIEW ---------------- */
@@ -828,7 +840,7 @@ function renderReview() {
 /* A run of cards: used by review and by the daily quiz. items: [{lab, k, qi, key?}] */
 function runDeck(items, { title, early, quiz } = {}) {
   const queue = [...items]; let i = 0, good = 0;
-  const el = h(`<div class="screen lab rv${quiz ? ' quiz' : ''}"><div class="lab-top"><button class="icon-btn back" aria-label="Close">${I.x}</button><div class="lab-meta"><span class="pill pu rvpos"></span></div><span class="mins mono rvleft"></span></div><div class="rvbar"><i></i></div><div class="panes"></div><div class="lab-foot"><span class="kb-hint"><kbd>Esc</kbd> close</span><button class="btn primary go" disabled>Next</button></div></div>`);
+  const el = h(`<div class="screen lab rv${quiz ? ' quiz' : ''}"><div class="lab-top"><button class="icon-btn back" aria-label="Close">${I.x}</button><div class="lab-meta"><span class="pill pu rvpos"></span></div><span class="mins mono rvleft"></span></div><div class="rvbar"><i></i></div><div class="panes"></div><div class="lab-foot"><span class="kb-hint"><kbd>A</kbd><kbd>B</kbd><kbd>C</kbd> answer <kbd>Enter</kbd> next <kbd>Esc</kbd> close</span><button class="btn primary go" disabled>Next</button></div></div>`);
   const panes = $('.panes', el), go = $('.go', el);
   const tally = () => { $('.rvleft', el).textContent = quiz ? `${good} right` : `${good} passed`; };
   function card() {
@@ -1103,9 +1115,10 @@ function openCase(id) {
     const box = $('.case-q', P1), old = box.firstElementChild;
     const se = caseStepUI(c, step, ok => { if (ok) good++; canNext = true; foot(); go.focus({ preventScroll: true }); });
     const st = c.steps[step];
-    const jump = $('.ev-jump', se); if (jump) jump.onclick = () => { ev.show(st.file, true); if (!isDesk()) ev.el.scrollIntoView({ behavior: RM() ? 'auto' : 'smooth', block: 'start' }); };
+    const jump = $('.ev-jump', se); if (jump) jump.onclick = () => { ev.show(st.file, true); if (!isDesk()) ev.el.scrollIntoView({ behavior: RM() ? 'auto' : 'smooth', block: 'nearest' }); };
     if (st.file) ev.show(st.file, !first);
     canNext = false; box.append(se);
+    placeEv(se);
     if (old) { if (!RM()) old.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateX(-30px)' }], { duration: 220 }).onfinish = () => old.remove(); else old.remove(); }
     if (!RM() && !first) se.animate([{ opacity: 0, transform: 'translateX(40px)' }, { opacity: 1, transform: 'none' }], { duration: 400, easing: 'cubic-bezier(.2,.8,.2,1)' });
     bar.style.width = (step / n * 100) + '%';
@@ -1113,6 +1126,14 @@ function openCase(id) {
     if (isDesk() && se._focus) setTimeout(se._focus, 420);
     foot();
   }
+  /* Phones: logs sit between the question and the answer box, so you read, look, answer without scrolling back up. Laptops: logs on the left. */
+  function placeEv(se) {
+    se = se || $('.case-q .case-step:last-child', P1); if (!se) return;
+    if (isDesk()) { if (ev.el.parentNode !== $('.case-ev', P1)) $('.case-ev', P1).append(ev.el); return; }
+    const anchor = $('.q-text', se); if (anchor && ev.el.previousElementSibling !== anchor) anchor.after(ev.el);
+  }
+  const onDesk = () => placeEv();
+  DESK.addEventListener('change', onDesk);
   function finish() {
     const first = !S.cases[id], prev = S.cases[id];
     const gained = first ? 30 + good * 2 : 0;
@@ -1144,6 +1165,7 @@ function openCase(id) {
     const nx = go.dataset.next; popScreen(); if (nx) setTimeout(() => openCase(nx), RM() ? 0 : 380);
   };
   el._key = e => { if (e.key === 'Enter' && !go.disabled && !/^(INPUT|TEXTAREA)$/.test(document.activeElement?.tagName || '')) { go.click(); return true; } };
+  el._cleanup = () => DESK.removeEventListener('change', onDesk);
   $('.back', el).onclick = () => popScreen();
   showPane(P0, 1, true); foot(); push(el);
 }
@@ -1251,6 +1273,13 @@ document.addEventListener('keydown', e => {
   if (typing) return;
   if (stack.length) {
     const top = stack[stack.length - 1];
+    /* A/B/C (or 1/2/3) answers the next open multiple-choice question on screen */
+    const k = 'abc'.indexOf(e.key.toLowerCase()) >= 0 ? 'abc'.indexOf(e.key.toLowerCase()) : ['1', '2', '3'].indexOf(e.key);
+    if (k >= 0) {
+      const q = $$('.pane.cur .q', top).find(x => $('.opt', x) && !$('.opt', x).disabled);
+      const o = q && $$('.opt', q)[k];
+      if (o) { o.click(); if (!isDesk() || o.getBoundingClientRect().bottom > innerHeight) o.scrollIntoView({ block: 'nearest', behavior: RM() ? 'auto' : 'smooth' }); e.preventDefault(); return; }
+    }
     if (e.key === 'Enter' && document.activeElement && document.activeElement.tagName === 'BUTTON') return;
     if (top._key && top._key(e)) e.preventDefault();
     return;
@@ -1298,4 +1327,14 @@ requestAnimationFrame(moveIndicator);
 setTimeout(moveIndicator, 300);
 document.fonts && document.fonts.ready.then(moveIndicator);
 connect();
+/* Home-screen copy opened in Safari on an iPhone: show how to install it, once. */
+try {
+  const iOS = /iPhone|iPad|iPod/.test(navigator.userAgent), standalone = navigator.standalone || matchMedia('(display-mode: standalone)').matches;
+  if (!window.claude && iOS && !standalone && !localStorage.getItem('studycoach.installTip')) {
+    setTimeout(() => {
+      localStorage.setItem('studycoach.installTip', '1');
+      sheet(`<div class="pop-eyebrow">${I.spark} Make it an app</div><h3>Put Study Code Lab on your home screen</h3><p>Tap the <b>Share</b> button in Safari, then <b>Add to Home Screen</b>. It opens full screen, works offline, and keeps your streak.</p><p class="small dim">Already studying in the Claude app? Use Progress, then Move my progress, to bring your streak over.</p><button class="btn primary wide" data-close>Got it</button>`);
+    }, 1800);
+  }
+} catch (e) { }
 }
