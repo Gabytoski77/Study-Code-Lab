@@ -1,0 +1,60 @@
+{
+  "week": "Week of Dec 7, 2026",
+  "updated": "2026-12-08",
+  "items": [
+    {
+      "tag": "Zero-day",
+      "sev": "crit",
+      "title": "Exchange Server zero-day under active attack",
+      "what": "Microsoft warned on Dec 6 that CVE-2026-145693 (CVSS 9.3) is being exploited in on-premises Exchange Server. A crafted email can run script in the victim's Outlook on the web session. There's no patch yet, only a mitigation; Exchange Online is not affected.",
+      "why": "Expect alerts tied to OWA sessions. Confirm the mitigation is applied on every on-prem server and hunt for odd emails carrying script.",
+      "src": "https://www.securityweek.com/microsoft-warns-of-exploited-exchange-zero-day/",
+      "srcName": "SecurityWeek"
+    },
+    {
+      "tag": "KEV",
+      "sev": "high",
+      "title": "CISA adds six exploited flaws to its KEV list",
+      "what": "Between Nov 30 and Dec 6, CISA's Known Exploited Vulnerabilities catalog gained entries for Azure API Management, two for Ping Identity PingIDM, Acronis Backup, Rejetto HFS and TYPO3. KEV means attackers are already using them.",
+      "why": "KEV is the \"patch these first\" list. Analysts cross-check it against asset inventory and raise priority on any match.",
+      "src": "https://dev.to/devaland/actively-exploited-this-week-6-new-cisa-kev-entries-30-november-to-6-december-2026-4788",
+      "srcName": "KEV weekly roundup"
+    },
+    {
+      "tag": "AI threats",
+      "sev": "high",
+      "title": "FBI warns of fast, AI-driven intrusions",
+      "what": "The FBI warned about agent-style attack tools active since October. In some cases researchers saw under three hours between picking a target and getting privileged cloud access.",
+      "why": "Detection speed matters more than ever: treat impossible-travel and new admin-role alerts as urgent rather than end-of-shift work.",
+      "src": "https://thehackernews.com/2026/12/weekly-recap-exchange-0-day-iphone.html",
+      "srcName": "The Hacker News recap"
+    },
+    {
+      "tag": "Supply chain",
+      "sev": "med",
+      "title": "Fake MCP servers on GitHub drop a stealer",
+      "what": "36 GitHub repositories posed as helper tools for AI coding assistants. Installing them on Windows delivered an info-stealer and a clipboard hijacker that swaps crypto wallet addresses.",
+      "why": "Developer machines are targets. Watch for new tools installed from unknown repos and for stealer behavior like browser credential access.",
+      "src": "https://thehackernews.com/2026/12/weekly-recap-exchange-0-day-iphone.html",
+      "srcName": "The Hacker News recap"
+    },
+    {
+      "tag": "Linux",
+      "sev": "med",
+      "title": "\"USB2Shell\": a USB stick can get root on Linux",
+      "what": "CVE-2026-98232 in the Linux kernel lets a malicious USB device gain root without anyone logging in. It made this week's list of urgent fixes, so watch for your distribution's kernel update.",
+      "why": "Physical access attacks are real. Track kernel patch status and flag unexpected USB device events on servers and kiosks.",
+      "src": "https://thehackernews.com/2026/12/weekly-recap-exchange-0-day-iphone.html",
+      "srcName": "The Hacker News recap"
+    },
+    {
+      "tag": "Policy",
+      "sev": "low",
+      "title": "U.K. moves to ban ransom payments by public bodies",
+      "what": "The U.K. plans to stop public-sector bodies and critical infrastructure providers from paying ransomware gangs, including for data-theft-only extortion.",
+      "why": "If paying isn't an option, early detection and tested backups matter even more. SOC playbooks shift toward containment and recovery.",
+      "src": "https://thehackernews.com/2026/12/weekly-recap-exchange-0-day-iphone.html",
+      "srcName": "The Hacker News recap"
+    }
+  ]
+}
