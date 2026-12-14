@@ -1,60 +1,60 @@
 {
-  "week": "Week of Dec 7, 2026",
-  "updated": "2026-12-08",
+  "week": "Week of Dec 14, 2026",
+  "updated": "2026-12-14",
   "items": [
     {
       "tag": "Zero-day",
       "sev": "crit",
-      "title": "Exchange Server zero-day under active attack",
-      "what": "Microsoft warned on Dec 6 that CVE-2026-145693 (CVSS 9.3) is being exploited in on-premises Exchange Server. A crafted email can run script in the victim's Outlook on the web session. There's no patch yet, only a mitigation; Exchange Online is not affected.",
-      "why": "Expect alerts tied to OWA sessions. Confirm the mitigation is applied on every on-prem server and hunt for odd emails carrying script.",
-      "src": "https://www.securityweek.com/microsoft-warns-of-exploited-exchange-zero-day/",
-      "srcName": "SecurityWeek"
+      "title": "Patch Tuesday lands, but the Exchange zero-day stays unpatched",
+      "what": "Microsoft's December update fixed 1,329 CVEs, 107 of them rated Critical. Two flaws were already being exploited: CVE-2026-145693 in Exchange Server (Outlook on the web) and CVE-2026-139934 in Azure API Management. The Exchange bug still has no permanent patch, only an emergency mitigation.",
+      "why": "Confirm the Exchange mitigation is in place on every on-prem server and keep watching OWA activity. Prioritize the Azure API Management fix and review its logs for unusual requests.",
+      "src": "https://securityonline.info/december-2026-patch-tuesday/",
+      "srcName": "SecurityOnline"
+    },
+    {
+      "tag": "KEV",
+      "sev": "crit",
+      "title": "CISA KEV adds .NET \"NemesIIS\" and F5 BIG-IP APM flaws",
+      "what": "CISA added six exploited flaws to its Known Exploited Vulnerabilities (KEV) list, the list of bugs attackers are already using. The worst are CVE-2026-142748 in .NET Framework, which lets attackers run code on IIS web servers without logging in, and CVE-2026-145717 in F5 BIG-IP APM. A Cisco Secure Email Gateway bug that can give root access is also on the list.",
+      "why": "Match these products against your asset inventory and push the fixes to the top of the queue. On IIS servers, watch for web server processes spawning shells or unexpected child processes.",
+      "src": "https://securityaffairs.com/205132/security/u-s-cisa-adds-whatsapp-linux-kernel-microsoft-net-framework-f5-and-cisco-secure-email-gateway-flaws-to-its-known-exploited-vulnerabilities-catalog.html",
+      "srcName": "Security Affairs"
     },
     {
       "tag": "KEV",
       "sev": "high",
-      "title": "CISA adds six exploited flaws to its KEV list",
-      "what": "Between Nov 30 and Dec 6, CISA's Known Exploited Vulnerabilities catalog gained entries for Azure API Management, two for Ping Identity PingIDM, Acronis Backup, Rejetto HFS and TYPO3. KEV means attackers are already using them.",
-      "why": "KEV is the \"patch these first\" list. Analysts cross-check it against asset inventory and raise priority on any match.",
-      "src": "https://dev.to/devaland/actively-exploited-this-week-6-new-cisa-kev-entries-30-november-to-6-december-2026-4788",
-      "srcName": "KEV weekly roundup"
+      "title": "Fortinet, TeamCity and PAN-OS flaws join the KEV list",
+      "what": "CISA added four more exploited flaws, including CVE-2026-147577 in Fortinet FortiAnalyzer and FortiManager (CVSS 9.6) and CVE-2026-136858 in JetBrains TeamCity, a build server. A PAN-OS firewall flaw in SAML login (a single sign-on method) can reboot firewalls into maintenance mode. Federal deadlines for some of these were as short as two days.",
+      "why": "Network and build tools are high-value targets. Check that management interfaces are not exposed to the internet and look for new or unknown TeamCity build agents.",
+      "src": "https://securityaffairs.com/205223/hacking/u-s-cisa-adds-jetbrains-teamcity-fortinet-and-palo-alto-networks-pan-os-flaws-to-its-known-exploited-vulnerabilities-catalog.html",
+      "srcName": "Security Affairs"
     },
     {
-      "tag": "AI threats",
-      "sev": "high",
-      "title": "FBI warns of fast, AI-driven intrusions",
-      "what": "The FBI warned about agent-style attack tools active since October. In some cases researchers saw under three hours between picking a target and getting privileged cloud access.",
-      "why": "Detection speed matters more than ever: treat impossible-travel and new admin-role alerts as urgent rather than end-of-shift work.",
-      "src": "https://thehackernews.com/2026/12/weekly-recap-exchange-0-day-iphone.html",
-      "srcName": "The Hacker News recap"
-    },
-    {
-      "tag": "Supply chain",
+      "tag": "Ransomware",
       "sev": "med",
-      "title": "Fake MCP servers on GitHub drop a stealer",
-      "what": "36 GitHub repositories posed as helper tools for AI coding assistants. Installing them on Windows delivered an info-stealer and a clipboard hijacker that swaps crypto wallet addresses.",
-      "why": "Developer machines are targets. Watch for new tools installed from unknown repos and for stealer behavior like browser credential access.",
-      "src": "https://thehackernews.com/2026/12/weekly-recap-exchange-0-day-iphone.html",
-      "srcName": "The Hacker News recap"
+      "title": "Police dismantle Chaos ransomware, four arrested",
+      "what": "An international operation seized four servers and nine domains used by the Chaos ransomware-as-a-service group, including its leak site. Ukraine arrested four suspects. German police link the group to more than 670 victims and over $370 million in damages.",
+      "why": "Takedowns rarely end a threat: members often regroup under a new name. Keep Chaos indicators in your detections and watch for the same techniques under new branding.",
+      "src": "https://www.securityweek.com/authorities-dismantle-chaos-ransomware-infrastructure/",
+      "srcName": "SecurityWeek"
+    },
+    {
+      "tag": "Data breach",
+      "sev": "med",
+      "title": "Nestle confirms hackers accessed employee and consumer data",
+      "what": "Nestle confirmed hackers reached data on employees and some consumers and partners, after two cybercrime groups claimed the breach. One group claims records taken from Nestle's Azure AD/Entra directory, which is Microsoft's cloud user directory. How the attackers got in has not been disclosed.",
+      "why": "Identity directories are prime targets. Watch for bulk directory reads, new app registrations and sign-ins from unusual places in your Entra logs.",
+      "src": "https://www.securityweek.com/nestle-confirms-hackers-accessed-employee-and-consumer-data/",
+      "srcName": "SecurityWeek"
     },
     {
       "tag": "Linux",
       "sev": "med",
-      "title": "\"USB2Shell\": a USB stick can get root on Linux",
-      "what": "CVE-2026-98232 in the Linux kernel lets a malicious USB device gain root without anyone logging in. It made this week's list of urgent fixes, so watch for your distribution's kernel update.",
-      "why": "Physical access attacks are real. Track kernel patch status and flag unexpected USB device events on servers and kiosks.",
-      "src": "https://thehackernews.com/2026/12/weekly-recap-exchange-0-day-iphone.html",
-      "srcName": "The Hacker News recap"
-    },
-    {
-      "tag": "Policy",
-      "sev": "low",
-      "title": "U.K. moves to ban ransom payments by public bodies",
-      "what": "The U.K. plans to stop public-sector bodies and critical infrastructure providers from paying ransomware gangs, including for data-theft-only extortion.",
-      "why": "If paying isn't an option, early detection and tested backups matter even more. SOC playbooks shift toward containment and recovery.",
-      "src": "https://thehackernews.com/2026/12/weekly-recap-exchange-0-day-iphone.html",
-      "srcName": "The Hacker News recap"
+      "title": "Exploited Linux kernel BPF bug added to KEV",
+      "what": "CVE-2026-52910 is a race condition in the Linux kernel's BPF reuseport code. A race condition is when two actions happen at nearly the same time and the code mishandles the order, here causing memory corruption. CISA lists it as actively exploited.",
+      "why": "Track kernel patch status across Linux servers. After patching, a reboot is usually needed, so confirm the running kernel version actually changed.",
+      "src": "https://securityaffairs.com/205132/security/u-s-cisa-adds-whatsapp-linux-kernel-microsoft-net-framework-f5-and-cisco-secure-email-gateway-flaws-to-its-known-exploited-vulnerabilities-catalog.html",
+      "srcName": "Security Affairs"
     }
   ]
 }
